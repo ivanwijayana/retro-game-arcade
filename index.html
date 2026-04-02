@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IVAN ARCADE - RETRO GAME HUB</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { pixel: ['"Press Start 2P"', 'cursive'] },
+                    colors: {
+                        pixel: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            green: '#39ff14', 
+                            purple: '#bc13fe', 
+                            blue: '#00d4ff',
+                            red: '#ff3131',
+                            yellow: '#fbff00'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { image-rendering: pixelated; }
+        
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none; z-index: 50;
+        }
+
+        .pixel-card {
+            border: 4px solid white;
+            box-shadow: 8px 8px 0px #000;
+            transition: all 0.2s;
+        }
+        .pixel-card:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 12px 12px 0px #39ff14;
+        }
+
+        .pixel-btn {
+            border: 4px solid black;
+            box-shadow: 4px 4px 0px #555;
+            position: relative;
+        }
+        .pixel-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px #555;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .marquee { animation: marquee 15s linear infinite; white-space: nowrap; }
+    </style>
+</head>
+
+<body class="bg-pixel-black text-white font-pixel text-[10px] md:text-xs antialiased overflow-x-hidden">
+    <div class="scanlines"></div>
+
+    <div class="bg-pixel-purple py-2 overflow-hidden border-b-4 border-white">
+        <div class="marquee text-black">
+            +++ WELCOME TO IVAN_ARCADE V.1.0 +++ NEW GAME: BUG DODGER IS NOW LIVE +++ INSERT COIN TO PLAY +++ DEVELOPED BY IVAN +++
+        </div>
+    </div>
+
+    <nav class="sticky top-0 z-40 bg-pixel-dark border-b-4 border-white p-4">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-pixel-yellow flex items-center justify-center border-2 border-white shadow-[4px_4px_0_black] animate-pulse">
+                    <span class="text-black text-lg">★</span>
+                </div>
+                <div>
+                    <p class="text-pixel-yellow mb-1">IVAN_SYSTEM</p>
+                    <div class="text-[8px] text-gray-400">CREDITS: 9999</div>
+                </div>
+            </div>
+            <div class="flex gap-6">
+                <a href="#games" class="hover:text-pixel-green">[PLAY]</a>
+                <a href="#leaderboard" class="hover:text-pixel-blue">[RANK]</a>
+                <a href="#contact" class="hover:text-pixel-red">[REPORT_BUG]</a>
+            </div>
+        </div>
+    </nav>
+
+<section class="min-h-[85vh] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
+        
+        <div class="absolute inset-0 pointer-events-none">
+            <div class="absolute top-20 left-[10%] w-4 h-4 bg-pixel-purple/30 animate-bounce" style="animation-duration: 3s"></div>
+            <div class="absolute bottom-40 right-[15%] w-6 h-6 bg-pixel-blue/20 animate-pulse"></div>
+            <div class="absolute top-1/2 left-[5%] w-2 h-2 bg-pixel-green/40 animate-ping"></div>
+            <div class="absolute top-1/4 right-[10%] w-3 h-3 bg-pixel-yellow/30 animate-bounce" style="animation-duration: 5s"></div>
+        </div>
+
+        <div class="space-y-8 max-w-3xl z-10 relative">
+            <div class="absolute -top-10 -left-10 w-12 h-12 border-t-4 border-l-4 border-pixel-green opacity-50 animate-pulse"></div>
+            <div class="absolute -bottom-10 -right-10 w-12 h-12 border-b-4 border-r-4 border-pixel-purple opacity-50 animate-pulse"></div>
+
+            <div class="relative inline-block">
+                <h1 class="text-4xl md:text-6xl text-pixel-green tracking-tighter leading-tight drop-shadow-[6px_6px_0_#000] mb-2 font-pixel">
+                    SELECT YOUR QUEST
+                </h1>
+                <div class="h-1 w-full bg-gradient-to-r from-transparent via-pixel-green to-transparent opacity-50"></div>
+            </div>
+
+            <div class="flex justify-center py-4">
+                <div class="relative group">
+                    <div class="w-10 h-10 bg-pixel-green border-2 border-white animate-bounce shadow-[4px_4px_0_rgba(0,0,0,0.5)] flex items-center justify-center">
+                        <span class="text-black text-[10px]">^u^</span>
+                    </div>
+                    <div class="absolute -top-12 -right-16 bg-white text-black text-[8px] px-2 py-1 pixel-border opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        READY TO PLAY?
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-gray-400 leading-loose max-w-xl mx-auto text-[10px] md:text-sm">
+                <span class="text-pixel-yellow">>></span> Selamat datang di zona bermain Ivan. Di sini kode bukan cuma baris teks, tapi tantangan yang harus kamu taklukkan. <span class="animate-pulse">_</span>
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-6 justify-center pt-6">
+                <a href="#games" class="pixel-btn bg-pixel-green text-black px-10 py-4 hover:bg-white transition-all text-sm group">
+                    <span class="group-hover:mr-2 transition-all">▶</span> VIEW GAMES
+                </a>
+                <a href="#leaderboard" class="pixel-btn bg-pixel-dark text-white px-10 py-4 hover:bg-gray-800 transition-all text-sm border-white border-4 group">
+                    <span class="group-hover:text-pixel-yellow transition-all">★</span> HALL OF FAME
+                </a>
+            </div>
+        </div>
+
+        <div class="absolute bottom-0 w-full h-1 bg-gradient-to-r from-pixel-purple via-pixel-blue to-pixel-green opacity-30"></div>
+    </section>
+
+    <section id="games" class="bg-pixel-dark py-20 px-6 border-y-4 border-white">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-center text-xl mb-16 text-pixel-blue">>> AVAILABLE_GAMES.EXE</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                <div class="pixel-card bg-pixel-black p-6 space-y-4 group">
+                    <div class="h-40 bg-pixel-dark border-2 border-gray-700 flex items-center justify-center overflow-hidden relative">
+                        <div class="text-pixel-red text-2xl group-hover:scale-125 transition-transform">👾</div>
+                        <div class="absolute inset-0 bg-pixel-green/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-pixel-green text-sm">BUG DODGER</h3>
+                        <span class="text-[8px] bg-pixel-red px-2 py-1 uppercase font-bold">Hot</span>
+                    </div>
+                    <p class="text-[10px] text-gray-400 italic">Hindari bug-bug yang menyerang sistem. Jangan sampai crash!</p>
+                    <a href="quest.html" class="block text-center pixel-btn bg-pixel-blue text-black py-2 hover:bg-white">
+                        PLAY_NOW
+                    </a>
+                </div>
+
+                <div class="pixel-card bg-pixel-black p-6 space-y-4 hover:border-pixel-purple transition-all">
+                    <div class="h-40 bg-pixel-dark border-2 border-gray-700 flex items-center justify-center">
+                            <span class="text-pixel-purple text-4xl animate-pulse">⚔️</span>
+                        </div>
+                        <h3 class="text-pixel-purple text-sm">LOGIC QUEST</h3>
+                        <p class="text-[10px] text-gray-400 italic">RPG berbasis teks untuk mengasah kemampuan algoritma kamu.</p>
+                        <a href="logic.html" class="block text-center pixel-btn bg-pixel-purple text-white py-2 hover:bg-white hover:text-black">
+                            ENTER_DUNGEON
+                        </a>
+                    </div>
+
+                    <div class="pixel-card bg-pixel-black p-6 space-y-4 hover:border-pixel-yellow transition-all">
+                        <div class="h-40 bg-pixel-dark border-2 border-gray-700 flex items-center justify-center">
+                        <span class="text-pixel-yellow text-4xl animate-spin" style="animation-duration: 5s">🧩</span>
+                    </div>
+                        <h3 class="text-pixel-yellow text-sm">CSS PUZZLE</h3>
+                        <p class="text-[10px] text-gray-400 italic">Susun layout yang berantakan sebelum sistem meledak!</p>
+                    <a href="puzzle.html" class="block text-center pixel-btn bg-pixel-yellow text-black py-2 hover:bg-white">
+                        START_DEBUGGING
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="leaderboard" class="py-20 px-6">
+        <div class="max-w-3xl mx-auto bg-pixel-dark border-4 border-white p-8">
+            <h2 class="text-center text-pixel-yellow mb-10 tracking-widest">TOP_PLAYERS.SYS</h2>
+            <div class="space-y-4">
+                <div class="flex justify-between border-b-2 border-dashed border-gray-700 pb-2 text-pixel-green">
+                    <span>01. IVAN_BOSS</span>
+                    <span>999,999 PTS</span>
+                </div>
+                <div class="flex justify-between border-b-2 border-dashed border-gray-700 pb-2">
+                    <span>02. GUEST_USER</span>
+                    <span>12,450 PTS</span>
+                </div>
+                <div class="flex justify-between border-b-2 border-dashed border-gray-700 pb-2">
+                    <span>03. ANONYMOUS</span>
+                    <span>8,200 PTS</span>
+                </div>
+            </div>
+            <p class="text-center mt-10 text-[8px] text-gray-500 italic">Be the first to beat the boss!</p>
+        </div>
+    </section>
+    
+    <section id="developer-boss" class="py-20 px-6 bg-pixel-dark border-y-4 border-dashed border-gray-800">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-center text-pixel-purple text-xl mb-12 tracking-widest animate-pulse">
+                >> FINAL_BOSS_IDENTIFIED <<
+            </h2>
+
+            <div class="grid md:grid-cols-3 gap-8 items-start">
+                
+                <div class="pixel-card bg-pixel-black p-4 text-center space-y-4 border-pixel-purple">
+                    <div class="aspect-square bg-pixel-dark border-4 border-white flex items-center justify-center relative group overflow-hidden">
+                        <div class="text-pixel-green text-4xl group-hover:scale-110 transition-transform">
+                            [IMAGE]
+                        </div>
+                        <div class="absolute inset-0 bg-pixel-purple/20 mix-blend-overlay"></div>
+                    </div>
+                    <div class="bg-pixel-purple text-white py-1 text-[10px]">RANK: SYSTEM ADMIN</div>
+                    <h3 class="text-lg">IVAN_DEV</h3>
+                    <p class="text-gray-400 text-[8px]">"Mengubah kopi menjadi kode dan bug menjadi fitur sejak Day 1."</p>
+                </div>
+
+                <div class="md:col-span-2 space-y-6">
+                    <div class="pixel-card bg-pixel-black p-6 border-white">
+                        <h4 class="text-pixel-green mb-6 border-b-2 border-pixel-green pb-2">BOSS_STATISTICS</h4>
+                        
+                        <div class="space-y-4">
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-[8px]">
+                                    <span>JAVASCRIPT (AGILITY)</span>
+                                    <span>85%</span>
+                                </div>
+                                <div class="w-full h-4 bg-gray-900 border-2 border-white">
+                                    <div class="bg-pixel-green h-full w-[85%] shadow-[0_0_10px_#39ff14]"></div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-[8px]">
+                                    <span>WEB_DESIGN (CHARISMA)</span>
+                                    <span>70%</span>
+                                </div>
+                                <div class="w-full h-4 bg-gray-900 border-2 border-white">
+                                    <div class="bg-pixel-blue h-full w-[70%] shadow-[0_0_10px_#00d4ff]"></div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-[8px]">
+                                    <span>LOGIC_CIRCUIT (STRENGTH)</span>
+                                    <span>90%</span>
+                                </div>
+                                <div class="w-full h-4 bg-gray-900 border-2 border-white">
+                                    <div class="bg-pixel-red h-full w-[90%] shadow-[0_0_10px_#ff3131]"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="pixel-card bg-pixel-dark p-3 border-pixel-yellow flex items-center gap-3">
+                            <span class="text-pixel-yellow text-lg">🏆</span>
+                            <div>
+                                <p class="text-[8px] text-gray-400">QUESTS DONE</p>
+                                <p class="text-xs">12+ PROJECTS</p>
+                            </div>
+                        </div>
+                        <div class="pixel-card bg-pixel-dark p-3 border-pixel-blue flex items-center gap-3">
+                            <span class="text-pixel-blue text-lg">💾</span>
+                            <div>
+                                <p class="text-[8px] text-gray-400">TECH STACK</p>
+                                <p class="text-xs">MERN READY</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt-12 bg-pixel-purple/10 border-2 border-pixel-purple p-4 text-[10px] leading-loose text-center italic">
+                "Sedang menempuh pendidikan di <span class="text-pixel-blue">Informatika</span>. Fokus pada pengembangan ekosistem web yang interaktif dan menyenangkan. Mari kita berkolaborasi untuk membangun dungeon digital berikutnya!"
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-20 px-6 bg-pixel-black">
+        <div class="max-w-xl mx-auto text-center space-y-8">
+            <h2 class="text-pixel-red">REPORT_A_BUG.SH</h2>
+            <p class="text-[10px] text-gray-400">Nemu error di game? Lapor ke admin Ivan sekarang.</p>
+            <form class="space-y-4">
+                <input type="text" placeholder="PLAYER_NAME" class="w-full bg-black border-2 border-white p-3 focus:border-pixel-green outline-none">
+                <textarea placeholder="BUG_DESCRIPTION" class="w-full bg-black border-2 border-white p-3 h-24 focus:border-pixel-green outline-none"></textarea>
+                <button type="button" class="pixel-btn bg-pixel-red text-white px-10 py-3 hover:bg-white hover:text-black transition-all">
+                    SUBMIT_REPORT
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <footer class="p-10 text-center border-t-4 border-white opacity-50 bg-pixel-dark">
+        <p>IVAN ARCADE © 2026</p>
+        <p class="mt-4 text-[8px]">STAY RETRO. STAY CODING.</p>
+    </footer>
+
+</body>
+</html>

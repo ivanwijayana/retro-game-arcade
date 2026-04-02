@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IVAN QUEST - BUG DODGER</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { pixel: ['"Press Start 2P"', 'cursive'] },
+                    colors: {
+                        pixel: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            green: '#39ff14',
+                            red: '#ff3131',
+                            blue: '#00d4ff',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { image-rendering: pixelated; overflow: hidden; }
+        .pixel-border { border: 4px solid white; box-shadow: 4px 4px 0 black; }
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+            background-size: 100% 4px; pointer-events: none; z-index: 100;
+        }
+        #game-container {
+            width: 100%; height: 70vh;
+            position: relative; background-color: #000;
+            border: 4px solid white; overflow: hidden; cursor: pointer;
+        }
+        #ivan {
+            width: 30px; height: 30px;
+            background-color: #39ff14;
+            position: absolute; left: 50px; top: 200px;
+            border: 2px solid black; z-index: 10;
+        }
+        .bug {
+            width: 50px; background-color: #ff3131;
+            position: absolute; border: 2px solid black; z-index: 5;
+        }
+    </style>
+</head>
+<body class="bg-pixel-black text-white font-pixel text-xs p-4 md:p-8">
+    <div class="scanlines"></div>
+
+    <div class="max-w-4xl mx-auto space-y-6">
+        <header class="flex justify-between items-center bg-pixel-dark p-4 pixel-border">
+            <a href="index.html" class="text-pixel-blue hover:text-white"><< KEMBALI</a>
+            <h1 class="text-sm md:text-lg text-center">QUEST: DODGE_THE_BUGS.EXE</h1>
+            <div class="w-20"></div>
+        </header>
+
+        <div id="setup-screen" class="bg-pixel-dark p-8 pixel-border text-center space-y-6">
+            <h2 class="text-pixel-green text-lg">MASUKKAN NAMA PLAYER</h2>
+            <input type="text" id="username-input" maxlength="10" placeholder="IVAN_DEV" 
+                   class="bg-black border-2 border-white p-3 text-center text-pixel-green focus:border-pixel-blue outline-none w-full max-w-sm">
+            <br>
+            <button onclick="startGame()" class="bg-pixel-green text-black px-6 py-3 pixel-border hover:bg-white">
+                START QUEST
+            </button>
+        </div>
+
+        <div id="game-screen" class="hidden space-y-4">
+            <div class="flex justify-between items-center bg-pixel-dark p-3 pixel-border text-[10px]">
+                <span id="player-display" class="text-pixel-green">PLAYER: -</span>
+                <span>SCORE: <span id="score-display" class="text-pixel-blue">0</span></span>
+            </div>
+            <div id="game-container">
+                <div id="ivan"></div>
+            </div>
+        </div>
+
+        <div id="gameover-screen" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-6">
+    <div class="bg-pixel-dark p-10 pixel-border text-center space-y-6 border-pixel-red max-w-md w-full">
+        <h2 class="text-pixel-red text-2xl animate-pulse">GAME OVER!</h2>
+        
+        <div class="py-4 border-y-2 border-dashed border-gray-700">
+            <p class="text-[10px] text-pixel-green mb-2">FINAL_SCORE FOR <span id="final-username" class="text-white">-</span>:</p>
+            <p id="final-score" class="text-4xl text-pixel-blue">0</p>
+        </div>
+
+        <div class="flex flex-col gap-4">
+            <button onclick="restartGame()" class="bg-pixel-blue text-black px-6 py-3 pixel-border hover:bg-white w-full">
+                MAIN LAGI
+            </button>
+            
+            <a href="index.html" class="bg-gray-700 text-white px-6 py-3 pixel-border hover:bg-gray-600 w-full inline-block">
+                KELUAR KE MENU
+            </a>
+        </div>
+    </div>
+</div>
+    </div>
+
+    <script>
+        const setupScreen = document.getElementById('setup-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const gameoverScreen = document.getElementById('gameover-screen');
+        const gameContainer = document.getElementById('game-container');
+        const ivan = document.getElementById('ivan');
+        const usernameInput = document.getElementById('username-input');
+        const playerDisplay = document.getElementById('player-display');
+        const scoreDisplay = document.getElementById('score-display');
+        const finalUsername = document.getElementById('final-username');
+        const finalScore = document.getElementById('final-score');
+
+        let username = "Player";
+        let score = 0;
+        let gameLoopInterval, bugGeneratorInterval;
+        let isGameOver = false;
+        let ivanY = 200, velocity = 0;
+        const gravity = 0.4;
+        const jumpStrength = -7;
+
+        function startGame() {
+            username = usernameInput.value.trim() || "IVAN_DEV";
+            playerDisplay.innerText = `PLAYER: ${username.toUpperCase()}`;
+            setupScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            initGame();
+        }
+
+        function initGame() {
+            isGameOver = false;
+            score = 0;
+            scoreDisplay.innerText = '0';
+            ivanY = 200;
+            velocity = 0;
+            document.querySelectorAll('.bug').forEach(b => b.remove());
+            startGameLoop();
+            startBugGenerator();
+            document.addEventListener('keydown', handleKeyPress);
+            gameContainer.addEventListener('click', jump);
+        }
+
+        function handleKeyPress(e) { if (e.code === 'Space') { e.preventDefault(); jump(); } }
+        function jump() { if (!isGameOver) velocity = jumpStrength; }
+
+        function triggerGameOver() {
+            isGameOver = true;
+            clearInterval(gameLoopInterval);
+            clearInterval(bugGeneratorInterval);
+            finalUsername.innerText = username.toUpperCase();
+            finalScore.innerText = score;
+            gameoverScreen.classList.remove('hidden');
+        }
+
+        function restartGame() {
+            gameoverScreen.classList.add('hidden');
+            initGame();
+        }
+
+        function startGameLoop() {
+            gameLoopInterval = setInterval(() => {
+                velocity += gravity;
+                ivanY += velocity;
+                ivan.style.top = ivanY + 'px';
+
+                if (ivanY >= (gameContainer.offsetHeight - 30) || ivanY <= 0) triggerGameOver();
+
+                document.querySelectorAll('.bug').forEach(bug => {
+                    let bugX = parseInt(bug.style.left) - 4;
+                    bug.style.left = bugX + 'px';
+
+                    if (bugX < -60) {
+                        if(bug.dataset.type === 'top') {
+                            score++;
+                            scoreDisplay.innerText = score;
+                        }
+                        bug.remove();
+                    }
+
+                    let iRect = ivan.getBoundingClientRect();
+                    let bRect = bug.getBoundingClientRect();
+                    if (iRect.left < bRect.right && iRect.right > bRect.left && 
+                        iRect.top < bRect.bottom && iRect.bottom > bRect.top) triggerGameOver();
+                });
+            }, 20); // Perbaikan: Angka saja tanpa 'ms'
+        }
+
+        function startBugGenerator() {
+            bugGeneratorInterval = setInterval(() => {
+                const gap = 150, minH = 50, cH = gameContainer.offsetHeight;
+                const tH = Math.floor(Math.random() * (cH - gap - 100)) + minH;
+                
+                const b1 = document.createElement('div');
+                b1.className = 'bug'; b1.dataset.type = 'top';
+                b1.style.left = gameContainer.offsetWidth + 'px';
+                b1.style.top = '0px'; b1.style.height = tH + 'px';
+                gameContainer.appendChild(b1);
+
+                const b2 = document.createElement('div');
+                b2.className = 'bug'; b2.style.left = b1.style.left;
+                b2.style.top = (tH + gap) + 'px'; b2.style.height = (cH - tH - gap) + 'px';
+                gameContainer.appendChild(b2);
+            }, 1800);
+        }
+    </script>
+</body>
+</html>

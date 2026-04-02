@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IVAN ARCADE - LOGIC QUEST</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { pixel: ['"Press Start 2P"', 'cursive'] },
+                    colors: {
+                        pixel: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            green: '#39ff14',
+                            purple: '#bc13fe',
+                            blue: '#00d4ff',
+                            red: '#ff3131'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { image-rendering: pixelated; }
+        .pixel-border { border: 4px solid white; box-shadow: 4px 4px 0 black; }
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+            background-size: 100% 4px; pointer-events: none; z-index: 100;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-pixel-black text-white font-pixel text-xs p-4 md:p-8">
+    <div class="scanlines"></div>
+
+    <div id="login-screen" class="max-w-md mx-auto mt-20 p-8 bg-pixel-dark pixel-border border-pixel-green text-center space-y-6">
+        <h2 class="text-pixel-green animate-pulse text-sm">IDENTIFIKASI PLAYER</h2>
+        <p class="text-[8px] text-gray-400">MASUKKAN USERNAME UNTUK AKSES DUNGEON</p>
+        <input type="text" id="username-input" class="w-full bg-black border-2 border-white p-3 text-pixel-green outline-none focus:border-pixel-purple" placeholder="NAMA_CODER...">
+        <button onclick="startGame()" class="w-full bg-pixel-green text-black py-3 border-b-4 border-green-800 hover:bg-white transition-all">
+            START_GAME.EXE
+        </button>
+    </div>
+
+    <div id="game-container" class="hidden max-w-2xl mx-auto space-y-6">
+        <header class="flex justify-between items-center bg-pixel-dark p-4 pixel-border border-pixel-purple">
+            <div>
+                <p class="text-[8px] text-gray-500 mb-1">PLAYER:</p>
+                <span id="player-display" class="text-pixel-blue">IVAN</span>
+            </div>
+            <div id="hp-display" class="text-pixel-red text-sm tracking-widest">HP: ♥♥♥</div>
+        </header>
+
+        <div id="game-window" class="bg-pixel-dark p-6 pixel-border min-h-[420px] flex flex-col justify-between relative">
+            
+            <div class="space-y-4">
+                <p class="text-pixel-green text-[8px] opacity-70">>> ENEMY_ENCOUNTER...</p>
+                <div id="scenario-text" class="leading-relaxed text-sm h-24 overflow-y-auto">
+                    </div>
+            </div>
+
+            <div class="py-4 flex flex-col items-center">
+                <div id="monster-sprite" class="w-16 h-16 bg-pixel-red animate-bounce flex items-center justify-center border-4 border-white shadow-[0_0_15px_#ff3131] relative">
+                    <span class="text-black text-2xl">☠</span>
+                </div>
+                <div class="w-20 h-2 bg-black/40 rounded-full mt-2 blur-sm"></div>
+            </div>
+
+            <div id="options-container" class="grid grid-cols-1 gap-3 pt-4">
+                </div>
+        </div>
+
+        <div class="flex justify-between items-center text-gray-500 text-[8px]">
+            <span>STAGES_CLEARED</span>
+            <span id="progress-text" class="text-white">Level 1/20</span>
+        </div>
+    </div>
+
+    <div id="gameover-modal" class="hidden fixed inset-0 z-[110] flex items-center justify-center bg-black/90 p-6">
+        <div class="bg-pixel-dark p-8 pixel-border border-pixel-red text-center space-y-6 max-w-sm w-full">
+            <h2 class="text-pixel-red text-xl animate-pulse">SYSTEM_CRASHED</h2>
+            <div class="py-4 border-y border-gray-800">
+                <p class="text-[10px] text-gray-400 mb-2">LAST_PLAYER:</p>
+                <p id="final-username" class="text-pixel-blue mb-4">-</p>
+                <p class="text-[10px] text-gray-400 mb-2">PROGRESS_REACHED:</p>
+                <p id="final-progress" class="text-pixel-green">Level 0</p>
+            </div>
+            <div class="flex flex-col gap-3">
+                <button onclick="location.reload()" class="bg-pixel-green text-black py-3 pixel-border hover:bg-white text-[10px]">COBA LAGI</button>
+                <a href="index.html" class="bg-gray-700 text-white py-3 pixel-border hover:bg-gray-600 text-[10px]">KELUAR KE MENU</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // BANK SOAL: Kamu bisa tambah/edit sampai 20 soal di sini
+        const scenarios = [
+            { text: "Monster 'Infinite Loop' muncul! Cara menghentikannya?", options: ["Pake 'break'", "Shutdown PC", "Beli RAM Baru"], correct: 0 },
+            { text: "Hasil dari: (true && false) || (true || false)?", options: ["True", "False", "Error"], correct: 0 },
+            { text: "Cara paling aman menangani 'Merge Conflict' di Git?", options: ["git push --force", "git pull & fix manual", "Hapus folder .git"], correct: 1 },
+            { text: "Simbol 'Strict Equality' di JavaScript adalah...", options: ["==", "===", "="], correct: 1 },
+            { text: "Manakah yang merupakan tipe data non-primitive?", options: ["String", "Boolean", "Object"], correct: 2 },
+            { text: "Cara mengakses elemen terakhir array 'arr'?", options: ["arr[arr.length - 1]", "arr[last]", "arr.end()"], correct: 0 },
+            { text: "Fungsi dari 'JSON.stringify()'?", options: ["Ubah String ke Object", "Ubah Object ke String", "Hapus semua JSON"], correct: 1 },
+            { text: "Monster '404 Not Found' muncul. Apa artinya?", options: ["Server Meledak", "Halaman tak ditemukan", "Akses ditolak"], correct: 1 },
+            { text: "Output dari 5 + '5' di JavaScript?", options: ["10", "55", "Error"], correct: 1 },
+            { text: "Cara membuat variabel yang nilainya tak bisa diubah?", options: ["let", "var", "const"], correct: 2 },
+            // Tambahkan soal 11-20 sesuai keinginanmu dengan pola yang sama
+            { text: "Apa kepanjangan dari DOM?", options: ["Data Object Model", "Document Object Model", "Digital Order Mode"], correct: 1 },
+            { text: "Operator 'Modulo' (%) digunakan untuk?", options: ["Persentase", "Sisa bagi", "Perkalian"], correct: 1 },
+            { text: "Mana sintaks komentar yang benar di JS?", options: ["// ini komen", "", "# ini komen"], correct: 0 },
+            { text: "Metode array untuk menambah item di akhir?", options: ["pop()", "push()", "shift()"], correct: 1 },
+            { text: "Hasil dari: typeof null?", options: ["null", "undefined", "object"], correct: 2 },
+            { text: "Command untuk inisialisasi project node baru?", options: ["npm start", "npm init", "npm install"], correct: 1 },
+            { text: "Backend framework populer untuk Node.js?", options: ["React", "Express", "Tailwind"], correct: 1 },
+            { text: "Fungsi 'NaN' singkatan dari?", options: ["Not a Number", "Now at Node", "No available Name"], correct: 0 },
+            { text: "Cara panggil function bernama 'myFunc'?", options: ["call myFunc()", "myFunc()", "run myFunc"], correct: 1 },
+            { text: "Ekstensi file untuk React (modern)?", options: [".js / .jsx", ".react", ".html"], correct: 0 }
+        ];
+
+        let currentLevel = 0;
+        let hp = 3;
+        let playerName = "";
+
+        function startGame() {
+            const input = document.getElementById('username-input');
+            if (input.value.trim() === "") {
+                alert("Masukkan nama dulu, Coder!");
+                return;
+            }
+            playerName = input.value;
+            document.getElementById('player-display').innerText = playerName;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('game-container').classList.remove('hidden');
+            loadLevel();
+        }
+
+        function loadLevel() {
+            if (currentLevel >= scenarios.length) {
+                victory();
+                return;
+            }
+            const s = scenarios[currentLevel];
+            document.getElementById('scenario-text').innerHTML = s.text;
+            document.getElementById('progress-text').innerText = `Level ${currentLevel + 1}/${scenarios.length}`;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = "";
+            s.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-3 border-2 border-white hover:bg-pixel-purple hover:text-white transition-all text-[10px]";
+                btn.innerText = `${idx + 1}. ${opt}`;
+                btn.onclick = () => checkAnswer(idx);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(choice) {
+            if (choice === scenarios[currentLevel].correct) {
+                currentLevel++;
+                loadLevel();
+            } else {
+                hp--;
+                updateHP();
+                if (hp <= 0) {
+                    showGameOver();
+                } else {
+                    alert("SALAH! Monster menyerangmu!");
+                }
+            }
+        }
+
+        function updateHP() {
+            document.getElementById('hp-display').innerText = "HP: " + "♥".repeat(hp);
+        }
+
+        function showGameOver() {
+            document.getElementById('final-username').innerText = playerName;
+            document.getElementById('final-progress').innerText = `Level ${currentLevel + 1}`;
+            document.getElementById('gameover-modal').classList.remove('hidden');
+        }
+
+        function victory() {
+            document.getElementById('game-window').innerHTML = `
+                <div class='text-center space-y-6 pt-10'>
+                    <h2 class='text-pixel-green text-xl animate-bounce'>MASTER_CODER!</h2>
+                    <p class='text-[10px]'>Selamat ${playerName}, dungeon telah dibersihkan!</p>
+                    <div class='text-5xl py-4'>🏆</div>
+                    <a href='index.html' class='inline-block pixel-btn bg-pixel-green text-black px-6 py-2'>BACK TO LOBBY</a>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IVAN ARCADE - CSS PUZZLE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { pixel: ['"Press Start 2P"', 'cursive'] },
+                    colors: {
+                        pixel: {
+                            black: '#0a0a0a',
+                            dark: '#1a1a1a',
+                            green: '#39ff14',
+                            yellow: '#fbff00',
+                            red: '#ff3131'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { image-rendering: pixelated; }
+        .pixel-border { border: 4px solid white; box-shadow: 4px 4px 0 black; }
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+            background-size: 100% 4px; pointer-events: none; z-index: 100;
+        }
+        .hidden { display: none; }
+        #preview-box { transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    </style>
+</head>
+<body class="bg-pixel-black text-white font-pixel text-xs p-4 md:p-8">
+    <div class="scanlines"></div>
+
+    <div id="login-screen" class="max-w-md mx-auto mt-20 p-8 bg-pixel-dark pixel-border border-pixel-yellow text-center space-y-6">
+        <h2 class="text-pixel-yellow animate-pulse text-sm">CSS_DEBUGGER_v1</h2>
+        <input type="text" id="username-input" class="w-full bg-black border-2 border-white p-3 text-pixel-yellow outline-none" placeholder="PLAYER_NAME...">
+        <button onclick="startGame()" class="w-full bg-pixel-yellow text-black py-3 border-b-4 border-yellow-700 hover:bg-white transition-all">
+            INITIALIZE_CSS
+        </button>
+    </div>
+
+    <div id="game-container" class="hidden max-w-2xl mx-auto space-y-6">
+        <header class="flex justify-between items-center bg-pixel-dark p-4 pixel-border border-pixel-yellow">
+            <span id="player-display" class="text-pixel-yellow text-[10px]">IVAN</span>
+            <div id="timer-display" class="text-pixel-red animate-pulse">TIME: 15s</div>
+        </header>
+
+        <div class="bg-pixel-dark p-6 pixel-border min-h-[450px] flex flex-col">
+            <p class="text-pixel-green text-[8px] mb-4">>> TASK: Fix the '.container' style!</p>
+            
+            <div class="bg-black border-2 border-dashed border-gray-600 h-48 w-full relative mb-6 overflow-hidden">
+                <div id="preview-box" class="flex h-full w-full bg-gray-900">
+                    <div class="w-12 h-12 bg-pixel-yellow border-2 border-white shadow-[4px_4px_0_black] flex items-center justify-center text-black text-lg">🧩</div>
+                </div>
+            </div>
+
+            <div id="dialogue-box" class="mb-6 h-12 italic text-gray-400 text-[10px]">
+                "Box ini harus berada tepat di tengah container (Center)!"
+            </div>
+
+            <div id="options-container" class="grid grid-cols-1 gap-2">
+                </div>
+        </div>
+    </div>
+
+    <div id="gameover-modal" class="hidden fixed inset-0 z-[110] flex items-center justify-center bg-black/90 p-6">
+        <div class="bg-pixel-dark p-8 pixel-border border-pixel-red text-center space-y-6 max-w-sm w-full">
+            <h2 id="modal-title" class="text-pixel-red text-xl">TIMEOUT!</h2>
+            <p id="modal-msg" class="text-[10px] text-gray-400">Layout tetap berantakan...</p>
+            <div class="flex flex-col gap-3">
+                <button onclick="location.reload()" class="bg-pixel-yellow text-black py-3 pixel-border hover:bg-white text-[10px]">COBA LAGI</button>
+                <a href="index.html" class="bg-gray-700 text-white py-3 pixel-border hover:bg-gray-600 text-[10px]">LOBBY</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const scenarios = [
+            { 
+                hint: "Gunakan Flexbox untuk menengahkannya secara horizontal!", 
+                options: ["justify-center", "justify-start", "justify-end"], 
+                correct: 0,
+                apply: "justify-center"
+            },
+            { 
+                hint: "Sekarang tengahkan secara vertikal (align-items)!", 
+                options: ["items-start", "items-end", "items-center"], 
+                correct: 2,
+                apply: "justify-center items-center"
+            },
+            { 
+                hint: "Bikin box-nya memenuhi lebar layar (Full Width)!", 
+                options: ["w-full", "w-1/2", "w-10"], 
+                correct: 0,
+                apply: "justify-center items-center px-4" // Visual trick
+            },
+            { 
+                hint: "Ubah arah alur menjadi kolom (Vertical Stack)!", 
+                options: ["flex-row", "flex-col", "flex-wrap"], 
+                correct: 1,
+                apply: "flex-col justify-center items-center"
+            }
+        ];
+
+        let currentLevel = 0;
+        let timeLeft = 15;
+        let timer;
+
+        function startGame() {
+            const input = document.getElementById('username-input');
+            if (!input.value) return alert("Isi nama dulu!");
+            
+            document.getElementById('player-display').innerText = input.value;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('game-container').classList.remove('hidden');
+            
+            startTimer();
+            loadLevel();
+        }
+
+        function startTimer() {
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer-display').innerText = `TIME: ${timeLeft}s`;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    showGameOver(false);
+                }
+            }, 1000);
+        }
+
+        function loadLevel() {
+            if (currentLevel >= scenarios.length) {
+                clearInterval(timer);
+                showGameOver(true);
+                return;
+            }
+            const s = scenarios[currentLevel];
+            document.getElementById('dialogue-box').innerText = `"${s.hint}"`;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = "";
+            s.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-3 border-2 border-white hover:bg-pixel-yellow hover:text-black transition-all text-[8px]";
+                btn.innerText = `class="${opt}"`;
+                btn.onclick = () => checkAnswer(idx);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(choice) {
+            if (choice === scenarios[currentLevel].correct) {
+                const s = scenarios[currentLevel];
+                document.getElementById('preview-box').className = `flex h-full w-full bg-gray-900 ${s.apply}`;
+                currentLevel++;
+                timeLeft += 5; // Bonus waktu tiap bener
+                loadLevel();
+            } else {
+                timeLeft -= 3; // Hukuman waktu kalau salah
+                alert("WRONG CSS! Time penalty -3s!");
+            }
+        }
+
+        function showGameOver(isWin) {
+            const modal = document.getElementById('gameover-modal');
+            const title = document.getElementById('modal-title');
+            const msg = document.getElementById('modal-msg');
+            
+            if (isWin) {
+                title.innerText = "LAYOUT FIXED!";
+                title.className = "text-pixel-green text-xl";
+                msg.innerText = "Kamu adalah Master CSS!";
+            } else {
+                title.innerText = "SYSTEM EXPLODED!";
+                title.className = "text-pixel-red text-xl";
+                msg.innerText = "Gagal merapikan layout tepat waktu.";
+            }
+            modal.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
